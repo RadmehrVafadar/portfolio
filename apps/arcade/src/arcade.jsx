@@ -29,6 +29,7 @@ export default function Arcade() {
   const invalidate = useThree(state => state.invalidate);
   const zoomStartedAt = useRef(null);
   const startZoom = useCallback(() => {
+    document.querySelector('#root').classList.add('entered');
     zoomStartedAt.current ??= performance.now();
     invalidate();
   }, [invalidate]);

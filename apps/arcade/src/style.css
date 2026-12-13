@@ -1,31 +1,36 @@
-@property --myColor1 {
-  syntax: '<color>';
-  initial-value: rgba(11,12,15,1);
-  inherits: false;
-}
-
-@property --myColor2 {
-  syntax: '<color>';
-  initial-value: rgba(24,22,22,1);
-  inherits: false;
-}
-
 html,
 body,
 #root {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(0deg, var(--myColor1) 0%, var(--myColor2) 40%);
-  transition: --myColor1 1s, --myColor2 1s;
-}
-
-html,
-body {
+  inset: 0;
   margin: 0;
   overflow: hidden;
+  background: #100e22;
+}
+
+#root::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#09041b55, transparent 35%, #10051b22 58%, #06041666),
+    url('./skyline.webp') center / cover;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/* Keep the sun beside the cabinet as the viewport narrows. */
+@media (max-aspect-ratio: 1/1) {
+  #root::before { background-position: center, calc(50% + 18vh) center; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #root::before { transition: transform 1.35s ease-out, opacity 1.35s ease-out; }
+}
+
+#root.entered::before {
+  transform: scale(1.13);
+  opacity: .46;
 }
 
 /* Keep depth blending above the iframe when other Html roots reset canvas styles. */
@@ -101,7 +106,7 @@ body {
 
 .neon-play-sign {
   display: flex;
-  flex-direction: column;
+  gap: clamp(10px, 2vw, 24px);
   align-items: center;
   padding: 12px 18px;
   border: 0;
@@ -113,6 +118,17 @@ body {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
+
+.neon-play-sign::before,
+.neon-play-sign::after {
+  content: '';
+  width: .48em;
+  height: .84em;
+  background: #fcbd46;
+  clip-path: polygon(0 0, 33% 0, 33% 16%, 66% 16%, 66% 33%, 100% 33%, 100% 67%, 66% 67%, 66% 84%, 33% 84%, 33% 100%, 0 100%);
+}
+
+.neon-play-sign::after { transform: scaleX(-1); }
 
 .neon-play-sign:hover {
   color: #fff8eb;
@@ -135,37 +151,98 @@ body {
   50% { transform: translateY(-3px); }
 }
 
-.audio-controls {
+.audio-controls,
+#direct-portfolio,
+.changelog-link {
   position: fixed;
-  right: max(12px, env(safe-area-inset-right));
-  top: max(12px, env(safe-area-inset-top));
-  z-index: 10;
-  display: flex;
-  gap: 8px;
+  z-index: 2;
 }
 
-.audio-controls button {
+.audio-controls,
+#direct-portfolio {
+  top: max(12px, env(safe-area-inset-top));
+}
+
+.audio-controls {
+  right: max(16px, env(safe-area-inset-right));
+}
+
+#direct-portfolio,
+.changelog-link {
+  left: max(16px, env(safe-area-inset-left));
+}
+
+.changelog-link {
+  bottom: max(8px, env(safe-area-inset-bottom));
+  color: #d7c7ef;
+  text-underline-offset: 4px;
+}
+
+.audio-controls button,
+#direct-portfolio,
+.changelog-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
   min-height: 44px;
-  padding: 10px 12px;
-  border: 1px solid #99733a;
-  border-radius: 3px;
-  background: #171410;
-  color: #fff0d6;
-  font: clamp(10px, 2.6vw, 12px)/1.4 'Arcade Interlaced', monospace;
-  cursor: pointer;
+  font: bold 14px/1.2 monospace;
   touch-action: manipulation;
 }
 
-.audio-controls button[aria-pressed='true'] {
-  color: #fcbd46;
-  border-color: #fcbd46;
+.audio-controls button,
+#direct-portfolio {
+  border: 1px solid #a897c880;
+  padding: 0 14px;
+  border-radius: 3px;
+  background: #100e22e6;
+  color: #fff0d6;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: 0 3px 0 #080517;
 }
 
-.audio-controls button:hover {
-  background: #34291b;
+.audio-controls button[aria-pressed='true'] { color: #ffcd65; }
+
+.audio-controls button:hover,
+#direct-portfolio:hover,
+.changelog-link:hover {
+  color: #fff;
+  border-color: #ffcd65;
 }
 
-.audio-controls button:focus-visible {
+.audio-controls button:active,
+#direct-portfolio:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.audio-controls button:focus-visible,
+#direct-portfolio:focus-visible,
+.changelog-link:focus-visible {
   outline: 2px solid #17dfea;
   outline-offset: 3px;
+}
+
+@media (max-width: 440px), (max-height: 480px) {
+  .audio-controls, #direct-portfolio { top: max(4px, env(safe-area-inset-top)); }
+  .audio-controls { right: max(6px, env(safe-area-inset-right)); }
+  #direct-portfolio { left: max(6px, env(safe-area-inset-left)); }
+  .audio-controls button, #direct-portfolio { padding: 0 8px; font-size: 12px; }
+  .changelog-link { font-size: 12px; bottom: env(safe-area-inset-bottom); }
+  .neon-play-sign { padding: 6px; }
+}
+
+/* Keep the changelog clear of the projected joystick and action buttons. */
+@media (max-aspect-ratio: 1/1) {
+  .changelog-link {
+    top: max(12px, env(safe-area-inset-top));
+    bottom: auto;
+    left: calc(50% - 16px);
+    transform: translateX(-50%);
+  }
+}
+
+@media (max-aspect-ratio: 1/1) and (max-width: 440px) {
+  .changelog-link { top: max(4px, env(safe-area-inset-top)); }
 }

@@ -1,7 +1,6 @@
 *{
   margin: 0;
   padding: 0;
-  z-index: -1;
 }
 
 .app-container {
@@ -42,7 +41,8 @@
   align-items: center;     /* vertical center */
   border-radius: 50%;
   background-color: rgb(252,189,70,1);
-  color: rgba(255, 255, 255, 0.2); /* semi-transparent white text */
+  border: 0;
+  cursor: pointer;
   transition:
   background-color 0.5s ease-in-out, 
   left 0.5s ease-in-out;
@@ -77,5 +77,20 @@
   }
 }
 
+@media (max-width: 520px), (max-height: 600px) {
+  .sphear {
+    width: clamp(44px, 11vmin, 64px);
+    height: clamp(44px, 11vmin, 64px);
+    top: 5vmin;
+    left: 5vmin;
+  }
 
+  .moon {
+    left: calc(100% - 5vmin - clamp(44px, 11vmin, 64px));
+  }
+}
 
+@media (prefers-reduced-motion: reduce) {
+  .clouds { animation: none; }
+  .app-container, .sphear { transition: none; }
+}

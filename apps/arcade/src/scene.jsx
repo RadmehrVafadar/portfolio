@@ -1,4 +1,5 @@
 import './style.css';
+import { Component } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Canvas } from '@react-three/fiber';
 import { SpotLight } from '@react-three/drei';
@@ -9,7 +10,27 @@ import AudioControls from './audio-controls.jsx';
 const spotlightTarget = new Object3D();
 spotlightTarget.position.set(0, -2, 0);
 
-createRoot(document.querySelector('#root')).render(
+class SceneBoundary extends Component {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch(error) {
+    this.props.onError(error);
+  }
+
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+export function mount(root, onError) {
+  createRoot(root).render(<SceneBoundary onError={onError}><Scene /></SceneBoundary>);
+}
+
+const Scene = () => (
   <>
     <AudioControls />
     <Canvas
@@ -57,5 +78,5 @@ createRoot(document.querySelector('#root')).render(
         />
       </mesh>
     </Canvas>
-  </>,
+  </>
 );

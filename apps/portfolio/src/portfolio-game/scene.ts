@@ -1,3 +1,4 @@
+import { MirrorRun } from './mirror-run.ts';
 import Phaser from 'phaser';
 import { exhibits } from './content.ts';
 import { loadWorld, nearbyExhibit, nearRect, canStandAt, type MuseumMap, type Rect } from './model.ts';
@@ -10,6 +11,7 @@ const images = import.meta.glob(['./world/*.png', '!./world/atlas-source.png'], 
 const exitToMenu = () => { window.location.href = import.meta.env.BASE_URL; };
 
 export class MuseumScene extends Phaser.Scene {
+  private run?: MirrorRun;
   private player!: Phaser.Physics.Arcade.Sprite;
   private world!: ReturnType<typeof loadWorld>;
   private inputState = new HeldInput();
@@ -53,8 +55,11 @@ export class MuseumScene extends Phaser.Scene {
     this.physics.world.setBounds(0, 0, this.world.width, this.world.height);
     const obstacles = this.physics.add.staticGroup();
     for (const object of this.world.objects) {
-      this.add.image(object.x, object.y, object.texture).setOrigin(0).setDisplaySize(object.width, object.height)
+      const image = this.add.image(object.x, object.y, object.texture).setOrigin(0).setDisplaySize(object.width, object.height)
         .setFlipX(object.flipX).setAlpha(object.opacity).setDepth(object.decoration ? -998 : object.y + object.height);
+      if (object.exhibit?.id === 'linkedin') {
+        image.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.startChase());
+      }
       for (const body of object.bodies) {
         const zone = this.add.zone(body.x + body.width / 2, body.y + body.height / 2, body.width, body.height);
         obstacles.add(zone);
@@ -77,7 +82,7 @@ export class MuseumScene extends Phaser.Scene {
     }
     const pause = () => { this.inputState.clear(); this.player.setVelocity(0); this.physics.world.pause(); };
     const resume = () => { if (!document.hidden) this.physics.world.resume(); };
-    const disposeInput = bindInput(document.querySelector('.frame')!, this.inputState, open => this.act(open), exitToMenu, connected => this.ui.setConnected(connected), resume);
+    const disposeInput = bindInput(document.querySelector('.frame')!, this.inputState, open => this.act(open), () => this.run ? this.leaveChase() : exitToMenu(), connected => this.ui.setConnected(connected), resume);
     const blur = () => queueMicrotask(() => {
       try { if (window.parent.document.hasFocus()) return; } catch { /* Cross-origin parent. */ }
       pause();
@@ -90,6 +95,7 @@ export class MuseumScene extends Phaser.Scene {
     const focus = () => { window.focus(); resume(); };
     document.addEventListener('pointerdown', focus);
     this.events.once('shutdown', () => {
+      this.run?.destroy();
       disposeInput();
       window.removeEventListener('blur', blur);
       window.removeEventListener('focus', resume);
@@ -127,11 +133,30 @@ export class MuseumScene extends Phaser.Scene {
     camera.startFollow(this.player, true, 1, 1);
   }
 
+  private startChase() {
+    if (this.run || !this.player) return;
+    const mirror = this.world.objects.find(o => o.exhibit?.id === 'linkedin')!;
+    this.moved = true;
+    this.ui.update(true);
+    this.facing = 'right';
+    this.run = new MirrorRun(this, mirror, this.player, this.inputState, () => this.leaveChase());
+  }
+
+  private leaveChase() {
+    this.run?.destroy();
+    this.run = undefined;
+  }
+
   private act(open: boolean) {
+    if (this.run) {
+      if (!open) this.run.restart();
+      return;
+    }
     if (!this.player) return;
     if (nearRect(this.player.x, this.player.y, this.world.exit)) { exitToMenu(); return; }
     const object = nearbyExhibit(this.player.x, this.player.y, this.world.objects);
     if (!object?.exhibit) return;
+    if (!open && object.exhibit.id === 'linkedin') { this.startChase(); return; }
     this.ui.show(object.exhibit);
     // Keep this synchronous with the user gesture so popup blockers permit it.
     if (open) {
@@ -147,7 +172,7 @@ export class MuseumScene extends Phaser.Scene {
 
   private movePlayer() {
     if (!this.player) return;
-    const direction = this.inputState.direction;
+    const direction = this.run?.caught ? undefined : this.inputState.direction;
     const velocity = { up: [0, -120], down: [0, 120], left: [-120, 0], right: [120, 0] };
     const [vx, vy] = direction ? velocity[direction] : [0, 0];
     this.player.setVelocity(vx, vy).setDepth(this.player.y + 4);
@@ -155,17 +180,19 @@ export class MuseumScene extends Phaser.Scene {
     else { this.player.anims.stop(); this.player.setFrame({ up: 0, left: 9, down: 18, right: 27 }[this.facing]); }
   }
 
-  private updateMuseum() {
+  private updateMuseum(_time: number, delta: number) {
     if (!this.player) return;
     const direction = this.inputState.direction;
     this.moved ||= Math.hypot(this.player.x - this.world.spawn.x, this.player.y - this.world.spawn.y) > 0.1;
     const object = nearbyExhibit(this.player.x, this.player.y, this.world.objects);
-    this.ui.update(this.moved, object?.exhibit, nearRect(this.player.x, this.player.y, this.world.exit));
+    if (this.run) {
+      if (!this.physics.world.isPaused) this.run.update(delta, this.facing);
+    } else this.ui.update(this.moved, object?.exhibit, nearRect(this.player.x, this.player.y, this.world.exit));
     // Read-only diagnostics let browser tests observe the real simulation without teleport hooks.
     Object.assign(this.game.canvas.dataset, {
       ready: 'true',
       playerX: String(this.player.x), playerY: String(this.player.y),
-      facing: this.facing, walking: String(Boolean(direction)),
+      facing: this.facing, walking: String(!this.run?.caught && Boolean(direction)),
       worldWidth: String(this.world.width), worldHeight: String(this.world.height),
       cameraX: String(this.cameras.main.worldView.x), cameraY: String(this.cameras.main.worldView.y),
       zoom: String(this.cameras.main.zoom),

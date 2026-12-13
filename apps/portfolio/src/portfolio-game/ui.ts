@@ -15,6 +15,10 @@ export class MuseumUI {
     this.dialogue.replaceChildren(...lines.map(([className, text]) => {
       const line = document.createElement('span'); line.className = className; line.textContent = text; return line;
     }));
+    const mirror = document.createElement('span');
+    mirror.className = 'startupControl startupActions';
+    mirror.textContent = cabinet ? 'Play: tap mirror' : 'Play: click the mirror';
+    this.dialogue.append(mirror);
   }
   ready() { document.querySelector<HTMLElement>('.loading')!.hidden = true; this.welcome(); this.dialogue.hidden = false; }
   update(moved: boolean, exhibit?: Exhibit, atExit = false) {
@@ -27,7 +31,7 @@ export class MuseumUI {
     }
   }
   show(exhibit: Exhibit) {
-    this.describe(exhibit.id, `${exhibit.title}. ${exhibit.description}`, 'X to open');
+    this.describe(exhibit.id, `${exhibit.title}. ${exhibit.description}`, exhibit.id === 'linkedin' ? 'Z to play / X to open' : 'X to open');
   }
   private describe(id: string, text: string, action: string) {
     if (this.current !== id) {

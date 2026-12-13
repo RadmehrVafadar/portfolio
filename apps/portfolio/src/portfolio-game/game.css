@@ -117,3 +117,46 @@ canvas { display:block; image-rendering:pixelated }
   left:calc(16px + var(--cabinet-inset-left,0px));
   right:calc(16px + var(--cabinet-inset-right,0px))
 }
+
+.chase-strip {
+  position:absolute;
+  left:calc(var(--cabinet-inset-left,0px) + 2%);
+  right:calc(var(--cabinet-inset-right,0px) + 2%);
+  bottom:3%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:.65em;
+  font-size:min(2.3vw,16px);
+  color:#fff7cb;
+  text-align:center;
+  line-height:1.5;
+  pointer-events:none
+}
+.chase-strip > :not(.compass) {
+  padding:.75em .6em;
+  background:#191526;
+  border:2px solid #875443;
+  box-shadow:0 3px #180e12
+}
+.chase-strip button {
+  font:inherit;
+  pointer-events:auto;
+  cursor:pointer;
+  color:#fff;
+  touch-action:manipulation
+}
+.chase-strip button:hover, .chase-strip button:focus-visible { border-color:#fff }
+.chase-strip .retry, .chase-strip .score { color:#ffce66 }
+.chase-strip [role=status] { color:#9afffa }
+.compass {
+  flex:none;
+  width:2em;
+  height:2em;
+  background:#79fff3;
+  clip-path:polygon(0 36%,55% 36%,55% 0,100% 50%,55% 100%,55% 64%,0 64%)
+}
+canvas[data-chase] { touch-action:none }
+@media (max-width:700px) {
+  .chase-strip { gap:.5em; font-size:clamp(10px,2.25vw,15px) }
+}

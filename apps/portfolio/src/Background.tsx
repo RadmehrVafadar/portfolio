@@ -1,36 +1,19 @@
-
-import { useState } from 'react';
-import './Background.css';
+import { useState } from 'react'
+import './Background.css'
 
 const Background = () => {
-
-  function decideTime() {
-  const time = new Date().getHours()
-    if (time < 18) { 
-      return true
-    } 
-    return false
-  }
-
-
-  const [isDay, setIsDay] = useState(decideTime);
-
-  const toggleDayNight = () => {
-    setIsDay(!isDay);
-  };
+  const [isDay, setIsDay] = useState(() => new Date().getHours() < 18)
 
   return (
-    <div>
-      <div className={"app-container " + (isDay ? "" : "night")}>
-        <div className="clouds" />
-        <div className={"sphear " + (isDay ? "sun" : "moon")} onClick={() => toggleDayNight()} 
-          >
-            Click me
-          </div>
+    <div className={isDay ? 'app-container' : 'app-container night'}>
+      <div className="clouds" />
+      <button
+        className={isDay ? 'sphear sun' : 'sphear moon'}
+        aria-label={isDay ? 'Switch to night' : 'Switch to day'}
+        onClick={() => setIsDay(!isDay)}
+      />
     </div>
-    </div>
-  
-  );
-};
+  )
+}
 
-export default Background;
+export default Background
