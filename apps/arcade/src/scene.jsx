@@ -33,6 +33,10 @@ export function mount(root, onError) {
 const Scene = () => (
   <>
     <AudioControls />
+    <div className="arrival" aria-hidden="true">
+      <div className="visitor echo" />
+      <div className="visitor" />
+    </div>
     <Canvas
       frameloop="demand"
       camera={{

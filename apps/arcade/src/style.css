@@ -5,35 +5,100 @@ body,
   inset: 0;
   margin: 0;
   overflow: hidden;
-  background: #100e22;
+  background: #0b0c0f;
 }
 
-/* The enlarged skyline must not let focus or scrollIntoView pan the stage. */
-#root { overflow: clip; }
+/* Focus and scrollIntoView must never pan the projected controls. */
+#root {
+  overflow: clip;
+  background:
+    radial-gradient(ellipse 45vh 13vh at 50% 87%, #372a20, transparent),
+    radial-gradient(ellipse 65vh 85vh at 50% 35%, #211f1b, #0b0c0f 85%);
+}
 
-#root::before {
-  content: '';
+/* One walk across the pool of light. The visitor and echo share the
+   museum's 9-column walk cycle, with the standing frame in column zero. */
+.arrival {
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(#09041b55, transparent 35%, #10051b22 58%, #06041666),
-    url('./skyline.webp') center / cover;
-  image-rendering: pixelated;
+  z-index: 2;
   pointer-events: none;
 }
 
-/* Keep the sun beside the cabinet as the viewport narrows. */
-@media (max-aspect-ratio: 1/1) {
-  #root::before { background-position: center, calc(50% + 18vh) center; }
+#arcade-loading ~ #root .arrival,
+#root.entered .arrival,
+.visitor.echo { display: none; }
+
+.visitor {
+  --height: 22vh;
+  --from-x: -29vh;
+  --from-y: 0px;
+  --walk-row: 100%;
+  position: absolute;
+  bottom: 8%;
+  left: max(13vw, 50% - 23vh);
+  width: var(--height);
+  height: var(--height);
+  margin-left: calc(var(--height) / -2);
+}
+
+.visitor::before {
+  content: '';
+  position: absolute;
+  inset: 86% 15% -1% -4%;
+  background: radial-gradient(ellipse, #030204dc 15%, transparent 68%);
+}
+
+.visitor::after {
+  content: '';
+  display: block;
+  height: 100%;
+  background: url('../../portfolio/src/assets/walk.png') 0 100% / 900% 400% no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(1px -1px 0 #fabb6877);
+}
+
+/* On phones the cabinet fills the width. Walk upstage, then turn right. */
+@media (max-aspect-ratio: 2/3) {
+  .visitor {
+    --height: 32vw;
+    --from-x: -5vw;
+    --from-y: 17vh;
+    --walk-row: 0%;
+    bottom: 6%;
+    left: 12vw;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  #root::before { transition: transform 1.35s ease-out, opacity 1.35s ease-out; }
+  .visitor {
+    animation: approach 1.6s linear both;
+  }
+  .visitor::after {
+    animation: stride .8s steps(8) 2;
+  }
+  .visitor.echo {
+    display: block;
+    animation: approach 1.6s linear .65s both, dissolve 1.6s linear .65s both;
+  }
+  .visitor.echo::after {
+    animation-delay: .65s;
+    filter: grayscale(1) sepia(1) saturate(5) hue-rotate(136deg) brightness(1.3) drop-shadow(0 0 4px #65e8ff);
+  }
 }
 
-#root.entered::before {
-  transform: scale(1.13);
-  opacity: .46;
+@keyframes approach {
+  from { transform: translate(var(--from-x), var(--from-y)); opacity: 0; }
+  38% { opacity: 1; }
+  to { transform: translateX(0); }
+}
+@keyframes stride {
+  from { background-position: 12.5% var(--walk-row); }
+  to { background-position: 112.5% var(--walk-row); }
+}
+@keyframes dissolve {
+  0%, 100% { opacity: 0; }
+  45%, 74% { opacity: .58; }
 }
 
 /* Keep depth blending above the iframe when other Html roots reset canvas styles. */
@@ -177,7 +242,7 @@ body,
 
 .changelog-link {
   bottom: max(8px, env(safe-area-inset-bottom));
-  color: #d7c7ef;
+  color: #d6c9b6;
   text-underline-offset: 4px;
 }
 
@@ -195,14 +260,13 @@ body,
 
 .audio-controls button,
 #direct-portfolio {
-  border: 1px solid #a897c880;
+  border: 1px solid #d7b48138;
   padding: 0 14px;
   border-radius: 3px;
-  background: #100e22e6;
+  background: #151413e6;
   color: #fff0d6;
   cursor: pointer;
   text-decoration: none;
-  box-shadow: 0 3px 0 #080517;
 }
 
 .audio-controls button[aria-pressed='true'] { color: #ffcd65; }
@@ -217,7 +281,6 @@ body,
 .audio-controls button:active,
 #direct-portfolio:active {
   transform: translateY(2px);
-  box-shadow: none;
 }
 
 .audio-controls button:focus-visible,

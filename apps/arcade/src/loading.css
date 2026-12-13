@@ -12,7 +12,7 @@
   z-index: 2147483647;
   display: grid;
   place-items: center;
-  background: radial-gradient(ellipse at center, #2e1b43, #100e22 65%);
+  background: #0b0c0f;
   color: #fcbd46;
   text-align: center;
   overflow: auto;

@@ -19,9 +19,11 @@ The loading dots stay still when reduced motion is preferred, and a Skip 3D arca
 The page preloads the cabinet model while the scene module downloads.
 A failed scene import or initial render offers a direct portfolio link.
 The Portfolio link remains available after loading and respects the iframe URL override.
-A locally bundled pixel skyline sits behind the transparent stage.
-Entering the cabinet dims and enlarges the skyline, with the transition disabled for reduced motion.
-The root clips the enlarged artwork without creating a scroll container, so bringing a control into view cannot shift the cabinet or iframe.
+The museum visitor walks into the spotlight with a delayed blue reflection, using the museum’s own sprite sheet.
+On narrow phones the visitor approaches from below and turns to face the cabinet.
+The walk plays once after loading and disappears immediately when zoom begins.
+Reduced motion shows the visitor standing still without a reflection.
+The root clips the stage without creating a scroll container, so bringing a control into view cannot shift the cabinet or iframe.
 The warm theater spotlight aims at the floor directly beneath the cabinet, with a tighter penumbra and a visible, softly faded beam from Drei's `SpotLight`.
 Its translucent matte floor catches a defined pool of light while retaining the dark background.
 A softer fill from the original light position keeps the lower cabinet artwork visible.
@@ -109,7 +111,7 @@ Canvas pointer events pass through to the HTML while the shared scene event cont
 `VITE_IFRAME_URL` overrides the iframe and loading-screen portfolio link at build time, using root `.env.local` or the process environment.
 This URL is public configuration, so do not put secrets in it.
 
-`apps/arcade/src/style.css` controls the pixel skyline and the iframe's internal dimensions.
+`apps/arcade/src/style.css` controls the dark stage, visitor walk and the iframe's internal dimensions.
 The iframe sits inside a fixed-size CRT glass wrapper with static scanlines, a faint RGB phosphor grille, and tiled monochrome grain from `apps/arcade/src/crt-grain.svg`.
 Elliptical corner clipping, inset edge shading, and a soft reflection suggest gently curved glass without warping the live page or moving the screen.
 Both decorative layers ignore pointer events, and the effect uses no animation or WebGL postprocessing.
@@ -149,7 +151,7 @@ Drei provides GLTF loading and the HTML screen transform.
 
 ## Decisions and gotchas
 
-The skyline remains independent of the portfolio’s day and night switch.
+The stage lighting remains independent of the portfolio’s day and night switch.
 The scene loads no decorative cube or remote cloud textures.
 The embedded site must allow framing, and HTTPS deployments need an HTTPS iframe URL.
 Canvas does not enable shadow maps, and the spotlight explicitly disables them to preserve the cabinet artwork and avoid an additional render pass.
