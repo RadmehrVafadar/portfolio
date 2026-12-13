@@ -1,31 +1,104 @@
-@property --myColor1 {
-  syntax: '<color>';
-  initial-value: rgba(11,12,15,1);
-  inherits: false;
-}
-
-@property --myColor2 {
-  syntax: '<color>';
-  initial-value: rgba(24,22,22,1);
-  inherits: false;
-}
-
 html,
 body,
 #root {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(0deg, var(--myColor1) 0%, var(--myColor2) 40%);
-  transition: --myColor1 1s, --myColor2 1s;
-}
-
-html,
-body {
+  inset: 0;
   margin: 0;
   overflow: hidden;
+  background: #0b0c0f;
+}
+
+/* Focus and scrollIntoView must never pan the projected controls. */
+#root {
+  overflow: clip;
+  background:
+    radial-gradient(ellipse 45vh 13vh at 50% 87%, #372a20, transparent),
+    radial-gradient(ellipse 65vh 85vh at 50% 35%, #211f1b, #0b0c0f 85%);
+}
+
+/* One walk across the pool of light. The visitor and echo share the
+   museum's 9-column walk cycle, with the standing frame in column zero. */
+.arrival {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+#arcade-loading ~ #root .arrival,
+#root.entered .arrival,
+.visitor.echo { display: none; }
+
+.visitor {
+  --height: 22vh;
+  --from-x: -29vh;
+  --from-y: 0px;
+  --walk-row: 100%;
+  position: absolute;
+  bottom: 8%;
+  left: max(13vw, 50% - 23vh);
+  width: var(--height);
+  height: var(--height);
+  margin-left: calc(var(--height) / -2);
+}
+
+.visitor::before {
+  content: '';
+  position: absolute;
+  inset: 86% 15% -1% -4%;
+  background: radial-gradient(ellipse, #030204dc 15%, transparent 68%);
+}
+
+.visitor::after {
+  content: '';
+  display: block;
+  height: 100%;
+  background: url('../../portfolio/src/assets/walk.png') 0 100% / 900% 400% no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(1px -1px 0 #fabb6877);
+}
+
+/* On phones the cabinet fills the width. Walk upstage, then turn right. */
+@media (max-aspect-ratio: 2/3) {
+  .visitor {
+    --height: 32vw;
+    --from-x: -5vw;
+    --from-y: 17vh;
+    --walk-row: 0%;
+    bottom: 6%;
+    left: 12vw;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .visitor {
+    animation: approach 1.6s linear both;
+  }
+  .visitor::after {
+    animation: stride .8s steps(8) 2;
+  }
+  .visitor.echo {
+    display: block;
+    animation: approach 1.6s linear .65s both, dissolve 1.6s linear .65s both;
+  }
+  .visitor.echo::after {
+    animation-delay: .65s;
+    filter: grayscale(1) sepia(1) saturate(5) hue-rotate(136deg) brightness(1.3) drop-shadow(0 0 4px #65e8ff);
+  }
+}
+
+@keyframes approach {
+  from { transform: translate(var(--from-x), var(--from-y)); opacity: 0; }
+  38% { opacity: 1; }
+  to { transform: translateX(0); }
+}
+@keyframes stride {
+  from { background-position: 12.5% var(--walk-row); }
+  to { background-position: 112.5% var(--walk-row); }
+}
+@keyframes dissolve {
+  0%, 100% { opacity: 0; }
+  45%, 74% { opacity: .58; }
 }
 
 /* Keep depth blending above the iframe when other Html roots reset canvas styles. */
@@ -101,7 +174,7 @@ body {
 
 .neon-play-sign {
   display: flex;
-  flex-direction: column;
+  gap: clamp(10px, 2vw, 24px);
   align-items: center;
   padding: 12px 18px;
   border: 0;
@@ -113,6 +186,17 @@ body {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
+
+.neon-play-sign::before,
+.neon-play-sign::after {
+  content: '';
+  width: .48em;
+  height: .84em;
+  background: #fcbd46;
+  clip-path: polygon(0 0, 33% 0, 33% 16%, 66% 16%, 66% 33%, 100% 33%, 100% 67%, 66% 67%, 66% 84%, 33% 84%, 33% 100%, 0 100%);
+}
+
+.neon-play-sign::after { transform: scaleX(-1); }
 
 .neon-play-sign:hover {
   color: #fff8eb;
@@ -135,37 +219,96 @@ body {
   50% { transform: translateY(-3px); }
 }
 
-.audio-controls {
+.audio-controls,
+#direct-portfolio,
+.changelog-link {
   position: fixed;
-  right: max(12px, env(safe-area-inset-right));
-  top: max(12px, env(safe-area-inset-top));
-  z-index: 10;
-  display: flex;
-  gap: 8px;
+  z-index: 2;
 }
 
-.audio-controls button {
+.audio-controls,
+#direct-portfolio {
+  top: max(12px, env(safe-area-inset-top));
+}
+
+.audio-controls {
+  right: max(16px, env(safe-area-inset-right));
+}
+
+#direct-portfolio,
+.changelog-link {
+  left: max(16px, env(safe-area-inset-left));
+}
+
+.changelog-link {
+  bottom: max(8px, env(safe-area-inset-bottom));
+  color: #d6c9b6;
+  text-underline-offset: 4px;
+}
+
+.audio-controls button,
+#direct-portfolio,
+.changelog-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
   min-height: 44px;
-  padding: 10px 12px;
-  border: 1px solid #99733a;
-  border-radius: 3px;
-  background: #171410;
-  color: #fff0d6;
-  font: clamp(10px, 2.6vw, 12px)/1.4 'Arcade Interlaced', monospace;
-  cursor: pointer;
+  font: bold 14px/1.2 monospace;
   touch-action: manipulation;
 }
 
-.audio-controls button[aria-pressed='true'] {
-  color: #fcbd46;
-  border-color: #fcbd46;
+.audio-controls button,
+#direct-portfolio {
+  border: 1px solid #d7b48138;
+  padding: 0 14px;
+  border-radius: 3px;
+  background: #151413e6;
+  color: #fff0d6;
+  cursor: pointer;
+  text-decoration: none;
 }
 
-.audio-controls button:hover {
-  background: #34291b;
+.audio-controls button[aria-pressed='true'] { color: #ffcd65; }
+
+.audio-controls button:hover,
+#direct-portfolio:hover,
+.changelog-link:hover {
+  color: #fff;
+  border-color: #ffcd65;
 }
 
-.audio-controls button:focus-visible {
+.audio-controls button:active,
+#direct-portfolio:active {
+  transform: translateY(2px);
+}
+
+.audio-controls button:focus-visible,
+#direct-portfolio:focus-visible,
+.changelog-link:focus-visible {
   outline: 2px solid #17dfea;
   outline-offset: 3px;
+}
+
+@media (max-width: 440px), (max-height: 480px) {
+  .audio-controls, #direct-portfolio { top: max(4px, env(safe-area-inset-top)); }
+  .audio-controls { right: max(6px, env(safe-area-inset-right)); }
+  #direct-portfolio { left: max(6px, env(safe-area-inset-left)); }
+  .audio-controls button, #direct-portfolio { padding: 0 8px; font-size: 12px; }
+  .changelog-link { font-size: 12px; bottom: env(safe-area-inset-bottom); }
+  .neon-play-sign { padding: 6px; }
+}
+
+/* Keep the changelog clear of the projected joystick and action buttons. */
+@media (max-aspect-ratio: 1/1) {
+  .changelog-link {
+    top: max(12px, env(safe-area-inset-top));
+    bottom: auto;
+    left: calc(50% - 16px);
+    transform: translateX(-50%);
+  }
+}
+
+@media (max-aspect-ratio: 1/1) and (max-width: 440px) {
+  .changelog-link { top: max(4px, env(safe-area-inset-top)); }
 }

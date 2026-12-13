@@ -49,3 +49,28 @@ test('arcade loading screen covers deferred scene and model loading @webgl', asy
     await page.unrouteAll({ behavior: 'wait' });
   }
 });
+
+test('without WebGL visitors can still enter the portfolio', async ({ page }) => {
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      return /webgl/.test(type) ? null : getContext.call(this, type, ...args);
+    };
+  });
+  await page.goto('/');
+  await expect(page.getByRole('status')).toContainText('3D arcade unavailable');
+  await page.getByRole('link', { name: 'Open portfolio' }).click();
+  await expect(page.getByRole('link', { name: 'Start', exact: true })).toBeVisible();
+});
+
+test('without JavaScript the arcade still leads to the resume and project links', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false });
+  try {
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Skip 3D arcade' }).click();
+    await expect(page.getByRole('link', { name: 'Resume (PDF)' })).toHaveAttribute('href', '/portfolio/RVafadar_Resume.pdf');
+    await expect(page.getByRole('link', { name: 'GitHub' })).toBeVisible();
+  } finally {
+    await page.close();
+  }
+});

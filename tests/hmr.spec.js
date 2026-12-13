@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFile, writeFile } from 'node:fs/promises';
 
-test('portfolio hot reload passes through the arcade proxy', async ({ page }) => {
+test('portfolio hot reload passes through the arcade proxy', async ({ page, baseURL }) => {
   const stylesheet = new URL('../apps/portfolio/src/menu.css', import.meta.url);
   const original = await readFile(stylesheet);
   const connected = new Promise(resolve => page.on('websocket', socket => {
@@ -12,7 +12,7 @@ test('portfolio hot reload passes through the arcade proxy', async ({ page }) =>
     }
   }));
   await page.goto('/portfolio/');
-  expect(new URL(await connected).port).toBe('4173');
+  expect(new URL(await connected).port).toBe(new URL(baseURL).port);
   await expect(page.getByRole('link', { name: 'Start', exact: true })).toBeVisible();
   try {
     await writeFile(stylesheet, Buffer.concat([original, Buffer.from('\n.container { --workspace-hmr: verified; }\n')]));

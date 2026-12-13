@@ -59,6 +59,9 @@ Small-phone, landscape, and tablet captures show the game together with its phys
 Audio checks cover synthesis, mute preferences, gesture unlock, iPhone touch-release unlock, visibility, and disposal.
 Idle-rendering checks ensure cabinet feedback settles without continuous WebGL work.
 
+Mirror chase tests cover interpolated turns, slow frames, catches, and a route through eight rounds on the actual museum map.
+Browser checks approach the mirror through the hallway, start with Z, move, get caught, retry, and exit using the keyboard and cabinet.
+
 Punch-Out unit checks cover source ownership, chord timing, tap/hold boundaries, actual core-frame sampling, and cancellation.
 Browser checks substitute only the pinned EmulatorJS loader using a deterministic joypad fixture; CI fetches no ROM.
 They exercise internal exhibit entry, parent/iframe keyboard, cabinet feedback, simultaneous inputs, retry, teardown, and exact return position.
@@ -72,6 +75,7 @@ Run `npm.cmd run test:browser -- tests/punch-out.spec.js --project=production-de
 
 ## Key files
 
+- `tests/chase.test.mjs` and `../../tests/mirror.spec.js` - mirror simulation, replay, and cabinet input.
 - `tests/game.test.mjs` - map, content, interaction, return positions, and input priority.
 - `../../tests/game-helpers.js` - normal movement and read-only canvas observations.
 - `../../tests/museum.spec.js` and `../../tests/game-boundaries.spec.js` - collision, reachability, focus, loading, speed, and boundary regression.

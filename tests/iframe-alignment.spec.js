@@ -39,3 +39,22 @@ test('iframe projection avoids WebKit offsets across in-app browser sizes @webgl
   await expect(page.locator('.arcade')).toHaveCSS('height', '668px');
   await page.frameLocator('iframe').getByRole('button', { name: 'Portfolio' }).click();
 });
+
+test('centering the joystick after zoom cannot scroll the cabinet stage @webgl', async ({ page }) => {
+  test.setTimeout(60000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.locator('#arcade-loading')).toHaveCount(0, { timeout: 30000 });
+  await page.getByRole('button', { name: 'PRESS TO PLAY' }).click();
+  await expect(page.locator('.neon-play-sign')).toHaveCount(0, { timeout: 15000 });
+
+  // Reproduce browser scrolling during control handoff, even when the target
+  // is already visible and Playwright would normally skip scrolling it.
+  const stick = page.getByRole('button', { name: 'Cabinet: Joystick: drag to move' });
+  await stick.evaluate(element => element.scrollIntoView({ block: 'center', inline: 'center' }));
+  const screen = await page.locator('iframe').boundingBox();
+  expect(Math.abs(screen.x + screen.width / 2 - page.viewportSize().width / 2)).toBeLessThan(2);
+  const canvas = await page.locator('canvas').boundingBox();
+  expect(canvas.x).toBe(0);
+  expect(canvas.y).toBe(0);
+});

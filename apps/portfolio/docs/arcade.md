@@ -33,7 +33,7 @@ Map validation rejects missing references, duplicate IDs, missing markers, malfo
 WASD and arrows move in four directions, with the most recently pressed source taking priority.
 Nearby exhibit descriptions open automatically, X opens their destination once per press, and C or the visible Menu link returns to the portfolio.
 The entrance displays X to exit and returns inside the current iframe.
-Z remains a compatibility read alias without an on-screen instruction.
+Z starts the mirror chase near the looking glass and retains the existing read action at other exhibits.
 Keyboard aliases and joystick sources release independently.
 Blur and hidden tabs clear movement and pause physics; focus changes between cabinet hardware and iframe preserve held cabinet input.
 The welcome disappears after the first move, and a readable HTML description appears whenever the visitor approaches an exhibit.
@@ -44,7 +44,8 @@ It restores the original whitesmoke surface, black text, black outline, and roun
 There is no title bar; a floating Menu link remains available above the full-height world, including during loading or a failed load.
 
 The game has no on-screen D-pad or Read/Open buttons.
-Touch users use the cabinet joystick, Z/X buttons, and Start; standalone visits require a keyboard.
+Touch users can use the cabinet joystick, Z/X buttons, and Start.
+Standalone exploration requires a keyboard, though the mirror game also accepts direct touch.
 The same-origin cabinet connects synchronously through `window.arcadeControls`, preserving popup user activation.
 It reconnects after navigation and cached history restoration.
 Mobile dialogue scales for the projected CRT.
@@ -59,6 +60,30 @@ Resizing changes only the canvas viewport and camera, never geometry or player p
 Camera bounds clamp to the map and center a world smaller than the viewport.
 The development-only `?debug` overlay shows walls, feet bodies, interaction regions, spawn, and exit.
 Loading failure leaves a usable Menu link.
+
+### Mirror chase
+
+Click or tap the looking glass by the entrance, or approach it and press Z.
+X at the exhibit still opens LinkedIn.
+The visitor starts beside the mirror and the chase begins on the first movement.
+Move with arrows, WASD, the joystick, or a drag on the hallway.
+Collect the blue shard and bring it back to the glowing mirror.
+The arrow points to the current objective even when it is outside the camera.
+
+A reflection steps out of the glass and replays the visitor's path 1.05 seconds behind.
+Each return adds another reflection up to six, spaced 550 milliseconds apart.
+A new reflection gives the visitor 300 milliseconds to get clear.
+The simulation interpolates recorded positions and checks collisions along each replay segment.
+Stopping or doubling back can bring the visitor into contact with a reflection.
+After a catch, Z or Retry starts another run.
+C, cabinet Start, or Back ends the chase beside the mirror.
+The best number of completed rounds persists in local storage when available.
+
+The museum's Phaser scene, floor, obstacles, visitor, and camera stay active throughout.
+Canvas recolors the original visitor sprites once and reuses the resulting animation frames.
+Reduced motion removes afterimages and decorative pulsing.
+
+### Punch-Out
 
 Punch-Out opens `src/punch-out/punch-out.html` inside the cabinet and saves the visitor position in session storage.
 Return restores it only if the same feet body still fits the authored geometry.
@@ -90,6 +115,8 @@ Pure module tests use Node 24 type stripping; canvas diagnostics expose read-onl
 
 ## Key files
 
+- `src/portfolio-game/chase.ts` - recorded paths, reflection collisions, and shard progression.
+- `src/portfolio-game/mirror-run.ts` and `mirror-art.ts` - session controls, score, and in-world sprites.
 - `src/portfolio-game/scene.ts` - rendering, physics, camera, and navigation.
 - `src/portfolio-game/model.ts` - map validation, footprints, interaction, and return-position validation.
 - `src/portfolio-game/input.ts` and `ui.ts` - ordered input, cabinet connection, and HTML feedback.

@@ -1,4 +1,6 @@
-document.querySelector('#loading-portfolio').href = import.meta.env.VITE_IFRAME_URL || '/portfolio/';
+const portfolioLink = document.querySelector('#loading-portfolio');
+portfolioLink.href = import.meta.env.VITE_IFRAME_URL || '/portfolio/';
+document.querySelector('#direct-portfolio').href = portfolioLink.href;
 
 // WebKit can offset transformed Html at odd or fractional canvas sizes (drei#720).
 const root = document.querySelector('#root');
@@ -8,4 +10,13 @@ const viewportObserver = new ResizeObserver(([entry]) => {
 });
 viewportObserver.observe(document.documentElement);
 
-import('./scene.jsx');
+function showFallback(error) {
+  console.error(error);
+  const status = document.querySelector('#arcade-loading [role="status"]');
+  if (status) {
+    status.textContent = '3D arcade unavailable';
+    portfolioLink.textContent = 'Open portfolio';
+  }
+}
+
+import('./scene.jsx').then(scene => scene.mount(root, showFallback)).catch(showFallback);

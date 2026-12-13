@@ -11,7 +11,10 @@ Each page must be included in the production build so menu links work after depl
 `index.html` loads `src/main.tsx`, which renders `Background` and `Menu` inside React strict mode.
 The background chooses daytime before 18:00 in the browser's local time and toggles when its sun or moon is clicked.
 CSS animates clouds and background colors; the menu switches from a row to a column on narrow screens.
-The menu links directly to the arcade, the Markdown blog, and the resume.
+The menu retains Start, Blog, and Resume.
+Start opens the museum where the looking glass hosts the mirror chase.
+The sun and moon are keyboard accessible and reduced motion stops the clouds and sky transitions.
+Without JavaScript the page links to the resume, GitHub, and LinkedIn.
 The Blog link navigates in the current page, staying inside the cabinet iframe on desktop.
 Browser Back returns to the portfolio menu.
 On desktop, the Resume link opens the PDF in a separate browser tab, preserving the portfolio menu and cabinet.

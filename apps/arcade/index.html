@@ -3,18 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Radmehr Vafadar Portfolio Website</title>
+    <title>Rad's Arcade | Radmehr Vafadar</title>
+    <meta name="description" content="Explore Radmehr Vafadar's software projects in a pixel museum or read his blog and resume." />
+    <meta name="theme-color" content="#0b0c0f" />
+    <link rel="icon" href="/cabinet.svg" type="image/svg+xml" />
+    <link rel="preload" href="/model9.glb" as="fetch" crossorigin />
     <link rel="stylesheet" href="./src/loading.css" />
   </head>
   <body>
     <div id="arcade-loading">
       <div class="loading-content">
+        <noscript>
+          <p>Radmehr Vafadar</p>
+        </noscript>
         <p role="status">Loading arcade<span class="loading-dots" aria-hidden="true">...</span></p>
         <a id="loading-portfolio" href="/portfolio/">Skip 3D arcade</a>
       </div>
     </div>
     <div id="root"></div>
     <a class="changelog-link" href="/changelog/">Changelog</a>
+    <a id="direct-portfolio" href="/portfolio/">Portfolio ↗</a>
     <script type="module" src="./src/index.jsx"></script>
   </body>
 </html>
