@@ -21,6 +21,7 @@ A failed scene import or initial render offers a direct portfolio link.
 The Portfolio link remains available after loading and respects the iframe URL override.
 A locally bundled pixel skyline sits behind the transparent stage.
 Entering the cabinet dims and enlarges the skyline, with the transition disabled for reduced motion.
+The root clips the enlarged artwork without creating a scroll container, so bringing a control into view cannot shift the cabinet or iframe.
 The warm theater spotlight aims at the floor directly beneath the cabinet, with a tighter penumbra and a visible, softly faded beam from Drei's `SpotLight`.
 Its translucent matte floor catches a defined pool of light while retaining the dark background.
 A softer fill from the original light position keeps the lower cabinet artwork visible.

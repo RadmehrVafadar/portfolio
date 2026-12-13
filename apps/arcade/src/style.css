@@ -8,6 +8,9 @@ body,
   background: #100e22;
 }
 
+/* The enlarged skyline must not let focus or scrollIntoView pan the stage. */
+#root { overflow: clip; }
+
 #root::before {
   content: '';
   position: absolute;
