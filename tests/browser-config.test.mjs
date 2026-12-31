@@ -54,3 +54,13 @@ test('CI spreads scene work over six isolated browser shards', () => {
   assert.match(workflow, /Browser tests \(\$\{\{ matrix.shard \}\}\/6\)/);
   assert.match(workflow, /--grep @webgl --workers=1 --fully-parallel --shard=\$\{\{ matrix.shard \}\}\/6/);
 });
+
+test('all browser shards consume the one build that passed unit tests', () => {
+  const workflow = readFileSync(new URL('../.github/workflows/check.yml', import.meta.url), 'utf8');
+  const [quality, browsers] = workflow.split(/^\s*browser_tests:/m);
+  assert.match(quality, /run: npm run build\b[\s\S]*run: npm run test:unit\b[\s\S]*uses: actions\/upload-artifact@/);
+  assert.match(quality, /uses: actions\/upload-artifact@\S+\s+with:\s+name: portfolio-dist\s+path: dist\//);
+  assert.match(browsers, /needs: quality/);
+  assert.match(browsers, /uses: actions\/download-artifact@\S+\s+with:\s+name: portfolio-dist\s+path: dist\//);
+  assert.doesNotMatch(browsers, /run: npm run (build|test:unit)\b/);
+});

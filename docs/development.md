@@ -62,9 +62,11 @@ CI retries a failure once to record its trace; passing first attempts record no 
 `npm run test:unit` runs launcher checks, browser configuration guards, and the portfolio unit suite.
 
 `.github/workflows/check.yml` runs the required `Quality` and `Tests` jobs for each opened or reopened pull request and whenever commits are pushed to it.
-The `Quality` job runs `npm run lint` and `npm run typecheck`.
-Three `Browser tests` matrix jobs follow `Quality`, each reusing its installed-dependency cache before building both apps and running unit tests and its share of two browser groups.
-They run on separate runners in the official `mcr.microsoft.com/playwright:v1.64.1-noble` container, which includes browsers and their system dependencies, avoiding package-mirror downloads during test setup.
+The `Quality` job runs lint and type checks, builds both apps, and runs the unit tests once against that build.
+It uploads the assembled `dist/` as `portfolio-dist` and keeps it for 30 days so failed shards can be rerun independently.
+Six `Browser tests` jobs follow `Quality` and download that same build into `dist/` for the production preview.
+Development checks still run against the checked-out source.
+The six shards run on separate runners in the official `mcr.microsoft.com/playwright:v1.64.1-noble` container, which includes browsers and their system dependencies, avoiding package-mirror downloads during test setup.
 The container uses `--init --ipc=host` for process cleanup and Chromium shared memory.
 Keep the image version aligned with the locked `@playwright/test` version when updating Playwright; a browser configuration guard verifies the match.
 Tests tagged `@webgl` run with one worker per runner so software-rendered scenes do not compete; the remaining portfolio checks retain two workers per runner.
@@ -77,7 +79,7 @@ The two browser groups save artifacts under `test-results/portfolio/` and `test-
 Quality and browser jobs use Ubuntu and Node.js 24 and install the locked npm dependencies.
 They restore installed workspace dependencies using an exact cache key containing the operating system, architecture, Node version, and root lockfile hash.
 Cache misses use `npm ci --prefer-offline --no-audit --no-fund`; cache hits skip installation entirely, and no partial-key restore is used.
-Together, they run the same checks as local `npm run check`, keeping each shard's build and its consuming tests on the same runner.
+Together, they run the same checks as local `npm run check`.
 New commits cancel an older run for the same pull request.
 Each shard uploads available JSON timing reports, failure screenshots, and retry traces as a separate `browser-test-results-<shard>` artifact with an `always()` condition, retained for seven days.
 After committing and pushing the workflow, results appear in the pull request's Checks tab.
